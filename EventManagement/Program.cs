@@ -2,6 +2,8 @@
 using EventManagement.Interfaces;
 using EventManagement.Models;
 using EventManagement.Seeders;
+using EventManagement.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder.Extensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -36,16 +38,42 @@ namespace EventManagement
                 options.Password.RequireDigit = true;
                 options.Password.RequireNonAlphanumeric = false;
                 options.User.RequireUniqueEmail = true;
+                
 
             });
 
-            builder.Services.AddAuthentication().AddCookie("Identity.Application");
+            builder.Services.AddAuthentication().AddCookie("Identity.Application",options =>
+            {
+                options.Events = new CookieAuthenticationEvents
+                {
+                    OnRedirectToLogin = context =>
+                    {
+                        //Throw 401. or redirect to a login view
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        return Task.CompletedTask;
+                    }
+                };
+            });
             //Add seeders
             builder.Services.AddScoped<IDataSeeder<AppUser>, UserSeeder>();
 
 
 
             builder.Services.AddSingleton<TimeProvider>(TimeProvider.System); // Needed for SignInManager
+
+
+            builder.Services.AddScoped<IEventService, EventService>();
+
+
+
+
+
+
+
+
+
+
+
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -73,7 +101,7 @@ namespace EventManagement
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
+            
             app.UseHttpsRedirection();
             app.UseAuthentication();
             app.UseAuthorization();

@@ -43,7 +43,7 @@ namespace EventManagement.Controllers
             if(User.Identity is not null && User.Identity.IsAuthenticated){
                 //Already logged in, go to list
                 logger.Log(LogLevel.Information, $"User already logged in");
-                return Ok();   
+                return RedirectToAction("GetEvents","Events");   
             }
 
             var usr = await userManager.FindByEmailAsync(loginDTO.Email);
