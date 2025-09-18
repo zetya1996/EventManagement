@@ -54,7 +54,7 @@ namespace EventManagement.Services
         public async Task<Event?> GetAsync(int id,string userId)
         {
             var e = await dbContext.Events.FindAsync(id);
-            if (e is not null && e.OwnerId != userId)
+            if (e is null || e.OwnerId != userId)
             {
                 logger.Log(LogLevel.Error, $"Error trying to get event {id}");
                 return null;
@@ -65,7 +65,7 @@ namespace EventManagement.Services
             return e;
         }
 
-        public async Task<IEnumerable<Event>> GetEventsAsync(string userId,string? orderBy, bool descending)
+        public async Task<IEnumerable<Event>> GetEventsAsync(string userId, string? orderBy, bool descending, int pageNumber, int pageSize)
         {
             logger.Log(LogLevel.Information, $"Fetching events for user {userId}");
 
@@ -93,6 +93,9 @@ namespace EventManagement.Services
 
                 }
             }
+
+            //Pagination
+            query = query.Skip((pageNumber -1) * pageSize).Take(pageSize);
 
 
             return await query.ToListAsync();

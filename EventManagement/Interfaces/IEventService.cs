@@ -22,7 +22,7 @@ namespace EventManagement.Interfaces
         /// Gets the Event by ID
         /// </summary>
         Task<Event?> GetAsync(int id,string userId);
-        Task<IEnumerable<Event>> GetEventsAsync(string userId,string? orderBy,bool descending = false);
+        Task<IEnumerable<Event>> GetEventsAsync(string userId,string? orderBy,bool descending = false,int pageNumber = 1,int pageSize = 5);
         Task<bool> UpdateEventAsync(int id, EventCreateDTO @event, string userId);
     }
 }
