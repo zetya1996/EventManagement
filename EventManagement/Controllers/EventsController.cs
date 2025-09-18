@@ -34,11 +34,10 @@ namespace EventManagement.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<EventDTO>>> GetEvents()
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
 
-            AppUser? user = await userManager.GetUserAsync(HttpContext.User);
-            if (user is null) return Unauthorized();
-
-            var events = await eventService.GetEventsAsync(user);
+            var events = await eventService.GetEventsAsync(userId);
 
             var dtos = events.Select(e =>
             {
@@ -51,10 +50,10 @@ namespace EventManagement.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<EventDTO>> GetEvent(int id)
         {
-            AppUser? user = await userManager.GetUserAsync(HttpContext.User);
-            if (user is null) return Unauthorized();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
 
-            var @event = await eventService.GetAsync(id,user);
+            var @event = await eventService.GetAsync(id,userId);
 
             if (@event == null)
             {
@@ -79,7 +78,8 @@ namespace EventManagement.Controllers
                 Location = @event.Location,
                 Capacity = @event.Capacity,
                 Country = @event.Country,
-                Owner = user
+                OwnerId = user.Id,
+                Owner = user,
             };
 
             int newId = await eventService.AddEventAsync(ev);
@@ -91,10 +91,10 @@ namespace EventManagement.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEvent(int id)
         {
-            AppUser? user = await userManager.GetUserAsync(HttpContext.User);
-            if (user is null) return Unauthorized();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
 
-            bool success = await eventService.DeleteEventAsync(id, user);
+            bool success = await eventService.DeleteEventAsync(id, userId);
 
             if (!success) return NotFound();
 
@@ -105,10 +105,10 @@ namespace EventManagement.Controllers
          [HttpPut("{id}")]
          public async Task<IActionResult> PutEvent(int id, EventCreateDTO @event)
          {
-            AppUser? user = await userManager.GetUserAsync(HttpContext.User);
-            if (user is null) return Unauthorized();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
 
-            bool success = await eventService.UpdateEventAsync(id, @event, user);
+            bool success = await eventService.UpdateEventAsync(id, @event, userId);
 
             if (!success) return NotFound();
             return NoContent();

@@ -29,11 +29,11 @@ namespace EventManagement.Services
             return @event.Id;
         }
 
-        public async Task<bool> DeleteEventAsync(int id, AppUser user)
+        public async Task<bool> DeleteEventAsync(int id, string userId)
         {
             Event? e = await dbContext.Events.FindAsync(id);
 
-            if (e is null || e.Owner != user)
+            if (e is null || e.OwnerId != userId)
             {
                 logger.Log(LogLevel.Error, $"Error trying to delete event {id}");
 
@@ -51,10 +51,10 @@ namespace EventManagement.Services
         /// Fetch Event by ID
         /// </summary>
         /// <returns>Corresponding Event or null if not found</returns>
-        public async Task<Event?> GetAsync(int id,AppUser currentUser)
+        public async Task<Event?> GetAsync(int id,string userId)
         {
             var e = await dbContext.Events.FindAsync(id);
-            if (e is not null && e.Owner != currentUser)
+            if (e is not null && e.OwnerId != userId)
             {
                 logger.Log(LogLevel.Error, $"Error trying to get event {id}");
                 return null;
@@ -62,25 +62,21 @@ namespace EventManagement.Services
 
 
             logger.Log(LogLevel.Information,$"Fetched event ({id})");
-            return null;
+            return e;
         }
 
-        /// <summary>
-        /// Gets events of an user
-        /// </summary>
-        /// <param name="user">Owner</param>
-        public async Task<IEnumerable<Event>> GetEventsAsync(AppUser user)
+        public async Task<IEnumerable<Event>> GetEventsAsync(string userId)
         {
-            logger.Log(LogLevel.Information, $"Fetching events for user {user.Email}");
-            return await dbContext.Events.Where(e=> e.Owner == user).ToListAsync();
+            logger.Log(LogLevel.Information, $"Fetching events for user {userId}");
+            return await dbContext.Events.Where(e=> e.OwnerId == userId).ToListAsync();
         }
 
-        public async Task<bool> UpdateEventAsync(int id, EventCreateDTO @event, AppUser user)
+        public async Task<bool> UpdateEventAsync(int id, EventCreateDTO @event, string userId)
         {
             
             Event? ev = await dbContext.Events.FindAsync(id);
-
-            if (ev is null || ev.Owner != user) return false;
+            
+            if (ev is null || ev.OwnerId != userId) return false;
 
             logger.Log(LogLevel.Information,$"Updating event ({id})");
             //Update domain model

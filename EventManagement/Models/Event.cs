@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventManagement.Models
 {
@@ -11,6 +12,9 @@ namespace EventManagement.Models
         public string? Country { get; set; }
         public uint? Capacity { get; set; }
 
-        public required AppUser Owner { get;set; }
+        public required string OwnerId { get; set; }
+
+        [ForeignKey(nameof(OwnerId))]
+        public AppUser? Owner { get;set; }
     }
 }
