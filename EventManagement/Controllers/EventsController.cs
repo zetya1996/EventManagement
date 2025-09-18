@@ -32,12 +32,12 @@ namespace EventManagement.Controllers
 
         // GET: api/Events
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<EventDTO>>> GetEvents()
+        public async Task<ActionResult<IEnumerable<EventDTO>>> GetEvents(string? orderBy,bool descending = false)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId is null) return Unauthorized();
 
-            var events = await eventService.GetEventsAsync(userId);
+            var events = await eventService.GetEventsAsync(userId,orderBy, descending);
 
             var dtos = events.Select(e =>
             {

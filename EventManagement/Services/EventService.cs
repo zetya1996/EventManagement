@@ -65,10 +65,37 @@ namespace EventManagement.Services
             return e;
         }
 
-        public async Task<IEnumerable<Event>> GetEventsAsync(string userId)
+        public async Task<IEnumerable<Event>> GetEventsAsync(string userId,string? orderBy, bool descending)
         {
             logger.Log(LogLevel.Information, $"Fetching events for user {userId}");
-            return await dbContext.Events.Where(e=> e.OwnerId == userId).ToListAsync();
+
+
+            IQueryable<Event> query = dbContext.Events.Where(e => e.OwnerId == userId);
+
+            //if orderBy is present, we need to sort
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                //TODO - Use reflection ?
+                switch (orderBy.ToLower())
+                {
+                    case "name":
+                        query = descending ? query.OrderByDescending(e => e.Name) : query.OrderBy(e => e.Name);
+                        break;
+                    case "capacity":
+                        query = descending ? query.OrderByDescending(e => e.Capacity) : query.OrderBy(e => e.Capacity);
+                        break;
+                    case "location":
+                        query = descending ? query.OrderByDescending(e => e.Location) : query.OrderBy(e => e.Location);
+                        break;
+                    case "country":
+                        query = descending ? query.OrderByDescending(e => e.Country) : query.OrderBy(e => e.Country);
+                        break;
+
+                }
+            }
+
+
+            return await query.ToListAsync();
         }
 
         public async Task<bool> UpdateEventAsync(int id, EventCreateDTO @event, string userId)
